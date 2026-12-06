@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "2.8",
-  "note": "Novità: Inserimento dei turni tramite PDF.",
+  "versionCode": 28.1,
+  "versionName": "2.81",
+  "note": "Novità: i turni si caricano da soli dal PDF della scuola (anche scansionato), ringraziamenti ai colleghi del Majorana, statistiche anonime d'uso, giorni festivi come festività.",
   "link": "https://github.com/Gipa73/Agenda-ATA-download/releases/latest/download/Agenda-ATA.apk"
 }
