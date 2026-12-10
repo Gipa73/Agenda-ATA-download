@@ -1,6 +1,6 @@
 {
-  "versionCode": 28.1,
-  "versionName": "2.81",
-  "note": "Novità: i turni si caricano da soli dal PDF della scuola (anche scansionato), ringraziamenti ai colleghi del Majorana, statistiche anonime d'uso, giorni festivi come festività.",
+  "versionCode": 3.0,
+  "versionName": "3.0",
+  "note": "Novità: Corretti bugs e preparazione per la nuova versione 4.0 che sarà unica sia per Android che per I-Phone.",
   "link": "https://github.com/Gipa73/Agenda-ATA-download/releases/latest/download/Agenda-ATA.apk"
 }
