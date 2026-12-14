@@ -70,3 +70,16 @@ export const val = (id, r = document) => { const e = r.querySelector('#' + id); 
 export const chk = (id, r = document) => { const e = r.querySelector('#' + id); return !!(e && e.checked); };
 export const opts = (lista, sel) => lista.map(([v, t]) => `<option value="${h(String(v))}"${String(v) === String(sel) ? ' selected' : ''}>${h(t)}</option>`).join('');
 export const barra = (a, b) => `<div class="bar"><i style="width:${Math.min(100, a / Math.max(b, 1) * 100)}%"></i></div>`;
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-pick]'); if (!t) return;
+  const sc = t.closest('.card') || document, h = sc.querySelector('#' + t.dataset.pick); if (h) h.value = t.dataset.v;
+  sc.querySelectorAll('[data-pick="' + t.dataset.pick + '"]').forEach(x => x.classList.toggle('on', x === t)), sc.querySelectorAll('label[data-pick="' + t.dataset.pick + '"]').forEach(x => x.classList.toggle('sel', x === t));
+});
+
+// orari con i secondi: si digitano le cifre (anche con la tastiera completa) e i due punti compaiono da soli
+document.addEventListener('input', e => {
+  const el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-tm')) return;
+  const d = el.value.replace(/\D/g, '').slice(0, 6);
+  el.value = d.slice(0, 2) + (d.length > 2 ? ':' + d.slice(2, 4) : '') + (d.length > 4 ? ':' + d.slice(4, 6) : '');
+});

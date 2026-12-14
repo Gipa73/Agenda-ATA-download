@@ -97,7 +97,11 @@ export function ferieSpettanti(p) {
   const base = p.menoDi3Anni ? 30 : 32;
   return Math.round(base * quota(p) * mesiServizio(p) / 12);
 }
-export const festSoppresse = p => Math.round((p.festSoppresse ?? 4) * quota(p));
+/** Festività soppresse: 4 giorni l'anno (1 ogni 3 mesi di servizio per i contratti a termine); part-time verticale riproporzionato; si arrotonda al giorno intero. */
+export const festSoppresse = p => {
+  const base = (p.festSoppresse ?? 4) * (p.determinato ? mesiServizio(p) / 12 : 1);
+  return Math.floor(base * quota(p) + 0.5);
+};
 /** Con la settimana articolata su 5 giorni il sesto giorno è lavorativo: ogni giorno di ferie vale 1,2. */
 export const fattoreFerie = p => ((p.tipoOrario === 'pieno' || p.tipoOrario === 'orizz') && p.giorni === 5) ? 1.2 : 1;
 export const abilitato = (p, t) => t === 'FAM' ? p.fam : (t === 'P104' || t === 'P104H') ? p.f104 : t === 'CONG' ? p.cong : true;
@@ -141,7 +145,16 @@ export function scadenzaResidue(p, anno) {
   const v = String(p.scadResidue || '30/04').split('/').map(Number);
   return (v.length >= 2 && v[0] && v[1]) ? mk(anno, v[1], v[0]) : mk(anno, 4, 30);
 }
-export const residueRimaste = p => Number(p.residue) || 0;   // nessun calcolo: restano come inserite in Profilo
+/** Le ferie dell'anno precedente si consumano per prime: i giorni di ferie fino alla loro scadenza (e quelli segnati “Ferie anno precedente”) scalano il residuo, non le ferie dell'anno. */
+export function ripartoFerie(p, m, anno) {
+  const g = contaFerie(p, m, anno), res0 = Math.max(0, Number(p.residue) || 0);
+  if (!res0) return { g, res: 0, usate: 0 };
+  const w = finestraFerie(p, anno), lim = iso(scadenzaResidue(p, anno)), prev = Math.min(res0, conta(m, 'FERIE_PREC', anno));
+  const ante = Object.values(m).filter(x => x.tipo === 'FERIE' && x.data >= w[0] && x.data <= w[1] && x.data <= lim).length;
+  const dalle = Math.min(Math.max(0, res0 - prev), ante);
+  return { g: g - dalle, res: res0 - prev - dalle, usate: prev + dalle };
+}
+export const residueRimaste = (p, m = null, anno = oggiD().getFullYear()) => m ? ripartoFerie(p, m, anno).res : (Number(p.residue) || 0);
 /** Crediti orari ancora da recuperare, per data di maturazione (i debiti consumano prima i crediti più vecchi). */
 export function creditiResidui(p, m) {
   const coda = [];
