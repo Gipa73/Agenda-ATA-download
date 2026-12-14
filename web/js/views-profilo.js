@@ -57,9 +57,9 @@ export function profilo(primo = false) {
   <div class="card"><h2>Ferie e contratto</h2>
     ${sw('f-meno3', 'Meno di 3 anni di servizio (30 giorni di ferie invece di 32)', p.menoDi3Anni)}
     ${sw('f-det', 'Contratto a tempo determinato', p.determinato)}
-    ${campo('f-inizioc', 'Inizio contratto (gg/mm/aaaa)', p.inizioContratto, 'inputmode="text" placeholder="15/09/2026"')}
+    ${campo('f-inizioc', 'Inizio contratto (gg/mm/aaaa)', p.inizioContratto, 'inputmode="text" data-dt maxlength="10" placeholder="15/09/2026"')}
     <label>Scadenza del contratto</label><select id="f-scadc">${opts([['30giu', '30 giugno'], ['31ago', '31 agosto'], ['altra', 'Altra data']], p.scadenzaContratto)}</select>
-    ${campo('f-finec', 'Fine contratto, se altra data (gg/mm/aaaa)', p.fineContratto, 'inputmode="text"')}
+    ${campo('f-finec', 'Fine contratto, se altra data (gg/mm/aaaa)', p.fineContratto, 'inputmode="text" data-dt maxlength="10" placeholder="30/06/2027"')}
     ${num('f-ferieman', 'Ferie spettanti manuali (vuoto = calcolo automatico)', p.ferieManuali >= 0 ? p.ferieManuali : '')}
     ${num('f-festsopp', 'Giorni di festività soppresse (CCNL: 4)', p.festSoppresse)}</div>
   <div class="card"><h2>Residui dell’anno precedente</h2>
@@ -186,8 +186,14 @@ on('backup', async () => {
   const { idInstallazione, consensoStatistiche, ultimoPing, ...profilo } = S.p;
   const testo = chk('b-tutto') ? JSON.stringify({ ata: 2, versione: VERSIONE, profilo, giornate: g }) : JSON.stringify(g);
   const dt = iso(oggi());
-  if (pw) scarica(`ata_backup_${dt}.ata`, await cifra(testo, pw), 'application/octet-stream');
-  else scarica(`ata_backup_${dt}.json`, testo, 'application/json');
+  const nome = pw ? `ata_backup_${dt}.ata` : `ata_backup_${dt}.json`, dati = pw ? await cifra(testo, pw) : testo, mime = pw ? 'application/octet-stream' : 'application/json';
+  // il passaggio finale richiede un tocco dell'utente (su iPhone la condivisione dopo un calcolo lungo viene rifiutata)
+  const m = modal(`<h2>✅ Backup pronto</h2><p class="mu">${g.length} giornate${chk('b-tutto') ? ' più profilo e impostazioni' : ''}${pw ? ', protetto da password' : ' (senza password)'}.</p>
+    <button id="bk-s">📤 Salva in File / Condividi</button><div class="sp"></div><button class="sec" id="bk-d">⬇️ Scarica il file</button><div class="sp"></div><button class="sec" id="bk-x">Chiudi</button>`);
+  const file = () => new File([dati], nome, { type: mime });
+  m.$('#bk-s').onclick = async () => { try { if (navigator.canShare && navigator.canShare({ files: [file()] })) await navigator.share({ files: [file()], title: nome }); else scarica(nome, dati, mime); } catch (e) { if (!e || e.name !== 'AbortError') scarica(nome, dati, mime); } };
+  m.$('#bk-d').onclick = () => { const b = new Blob([dati], { type: mime }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
+  m.$('#bk-x').onclick = m.close;
 });
 on('resetE', async () => { if (await conferma('Cancellare le timbrature?', 'Verranno cancellate tutte le giornate registrate. Il profilo resta. Non si può annullare.', 'Cancella')) { resetGiornate(); toast('Timbrature cancellate'); N.render(); } });
 on('resetTutto', async () => {
