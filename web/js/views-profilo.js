@@ -210,6 +210,7 @@ export function info() {
   <button class="link back" data-a="indietro">‹ Indietro</button><h1>ℹ️ Informazioni</h1>
   <div class="card"><h2>Agenda ATA · versione web ${VERSIONE}</h2>
     <p class="mu">${COPYRIGHT}</p>
+    <button class="sec" data-a="forzaAgg">🔄 Cerca e forza l’aggiornamento</button><div class="mu sm">Se l’app non passa alla versione nuova: scarica di nuovo tutti i file (i tuoi dati restano).</div>
     <p class="sm">Privacy: tutti i dati (timbrature, profilo, contratti, note) restano solo su questo dispositivo e non vengono inviati a nessun server; vengono condivisi solo quando esporti o invii tu un file. ${h(TESTO_PRIVACY)}</p>
     <p class="sm">Un grazie di cuore ai colleghi dell’IISS Majorana di Termoli per l’aiuto nel testare le prime versioni dell’app.</p>
     <p class="mu sm">Su iPhone i dati sono salvati nel browser: fai ogni tanto un backup (Profilo → Importa e backup). Notifiche a app chiusa, widget e blocco con Face ID non sono disponibili nella versione web: l’app Android li ha.</p></div>
@@ -223,3 +224,9 @@ on('segnala', () => {
   location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Agenda ATA web ' + VERSIONE + ' - segnalazione')}&body=${corpo}`;
 });
 on('indietro', () => N.indietro());
+
+on('forzaAgg', async () => {
+  toast('Aggiorno…');
+  try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { }
+  location.href = location.pathname + '?agg=' + Date.now();
+});
